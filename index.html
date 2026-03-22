@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Flashcard Lab | Learn with Dictionary</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Inter', 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f5f7fc 0%, #eef2f8 100%);
+            min-height: 100vh;
+            padding: 2rem 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* main app container */
+        .app-container {
+            max-width: 1300px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* header */
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1e2b3c, #2c4c6e);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+
+        .header p {
+            color: #4a627a;
+            margin-top: 0.5rem;
+            font-weight: 500;
+        }
+
+        /* two column layout */
+        .dashboard {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+        }
+
+        /* flashcard panel */
+        .flashcard-panel {
+            max-width: 600px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(2px);
+            border-radius: 2rem;
+            padding: 1.5rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255,255,240,0.6);
+        }
+
+        /* flashcard card */
+        .flashcard {
+            background: white;
+            border-radius: 2rem;
+            box-shadow: 0 20px 30px -10px rgba(0, 0, 0, 0.15);
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 3rem 2.5rem;
+            margin-bottom: 1.8rem;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s;
+            border: 1px solid #ffffffaa;
+        }
+
+        .flashcard:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 28px 35px -12px rgba(0, 0, 0, 0.2);
+        }
+
+        #cardFront, #cardBack {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+        }
+
+        .card-question, .card-answer {
+            font-size: 2rem;
+            font-weight: 600;
+            word-break: break-word;
+            color: #1e2f3e;
+            line-height: 1.4;
+            width: 100%;
+        }
+
+        .card-answer {
+            color: #2c7a5e;
+            border-top: 2px dashed #cbdde9;
+            padding-top: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .flip-hint {
+            margin-top: 1.2rem;
+            font-size: 0.8rem;
+            color: #7f8e9e;
+            background: #f0f4f9;
+            display: inline-block;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+        }
+
+        /* controls */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin: 1rem 0 0.5rem;
+        }
+
+        button {
+            background: white;
+            border: none;
+            padding: 0.7rem 1.4rem;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+            border: 1px solid #dce5ec;
+            background: #ffffff;
+            color: #2c4c6e;
+        }
+
+        button.primary {
+            background: #2c5f8a;
+            border-color: #1f4568;
+            color: white;
+            box-shadow: 0 4px 8px rgba(44, 95, 138, 0.2);
+        }
+
+        button.primary:hover {
+            background: #1e4668;
+            transform: scale(0.97);
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #eef3fc;
+            transform: translateY(-2px);
+        }
+
+        .counter {
+            text-align: center;
+            margin: 1rem 0 0.2rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #3e6b8c;
+        }
+
+
+
+        footer {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.75rem;
+            color: #7a8e9e;
+        }
+
+        @media (max-width: 780px) {
+            body {
+                padding: 1rem;
+            }
+            .flashcard {
+                min-height: 400px;
+            }
+            .card-question, .card-answer {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="header">
+        <h1>📖 Flashcard Studio</h1>
+        <p>Click card to flip · Use Previous/Next to navigate</p>
+    </div>
+
+    <div class="dashboard">
+        <!-- FLASHCARD SECTION -->
+        <div class="flashcard-panel">
+            <div class="flashcard" id="flashcardElement">
+                <div id="cardFront">
+                    <div class="card-question" id="questionText">Loading...</div>
+                    <div class="flip-hint">⬅️ tap / click to reveal answer</div>
+                </div>
+                <div id="cardBack" style="display: none;">
+                    <div class="card-answer" id="answerText"></div>
+                    <div class="flip-hint">✨ answer shown · click again for next?</div>
+                </div>
+            </div>
+            <div class="controls">
+                <button id="prevBtn" class="secondary">◀ Previous</button>
+                <button id="nextBtn" class="primary">Next ▶</button>
+                <button id="shuffleBtn">🎲 Shuffle</button>
+            </div>
+            <div class="counter" id="cardCounter">Card 0 / 0</div>
+        </div>
+    </div>
+    <footer>
+        🧠 Simple flashcards with built-in dictionary — edit terms, shuffle, and flip.
+    </footer>
+</div>
+
+<script>
+    // ====================================
+    // QUESTIONS & ANSWERS DICTIONARY
+    // ====================================
+    const QA_DICTIONARY = [
+        { question: "Explorer who arrived in the Philippines in 1521.", answer: "Ferdinand Magellan" },
+        { question: "Founder of the Katipunan.", answer: "Andres Bonifacio" },
+        { question: "National hero of the Philippines.", answer: "Jose Rizal" },
+        { question: "First president of the Philippines.", answer: "Emilio Aguinaldo" },
+        { question: "Year World War II started.", answer: "1939" },
+        { question: "Year World War II ended.", answer: "1945" },
+        { question: "Revolution that removed Marcos from power.", answer: "EDSA People Power Revolution" },
+        { question: "Constitution currently used in the Philippines.", answer: "1987 Constitution" },
+        { question: "Branch of government that makes laws.", answer: "Legislative" },
+        { question: "Branch of government that interprets laws.", answer: "Judicial" },
+        { question: "Branch of government led by the President.", answer: "Executive" },
+        { question: "Study of society.", answer: "Sociology" },
+        { question: "Study of human behavior.", answer: "Psychology" },
+        { question: "Study of human culture and evolution.", answer: "Anthropology" },
+        { question: "Study of production and consumption.", answer: "Economics" },
+        { question: "System where people elect leaders.", answer: "Democracy" },
+        { question: "Highest law of the land.", answer: "Constitution" },
+        { question: "Process of learning culture.", answer: "Socialization" },
+        { question: "Group of people living together.", answer: "Society" },
+        { question: "Beliefs and traditions of people.", answer: "Culture" },
+        { question: "Father of Psychoanalysis.", answer: "Sigmund Freud" },
+        { question: "Scientist known for classical conditioning.", answer: "Ivan Pavlov" },
+        { question: "Hierarchy of Needs theory author.", answer: "Abraham Maslow" },
+        { question: "Behaviorism psychologist known for operant conditioning.", answer: "B. F. Skinner" },
+        { question: "Lack of resources in economics.", answer: "Scarcity" },
+        { question: "Value of next best choice.", answer: "Opportunity cost" },
+        { question: "Increase in prices.", answer: "Inflation" },
+        { question: "Organization of Southeast Asian countries.", answer: "ASEAN" },
+        { question: "International peace organization.", answer: "United Nations" },
+        { question: "Military alliance led by western countries.", answer: "NATO" },
+        { question: "Spanish period labor system requiring forced work.", answer: "Polo y Servicio" },
+        { question: "Philippine law protecting workers safety.", answer: "RA 11058" },
+        { question: "Government economic planning agency of PH.", answer: "NEDA" },
+        { question: "Central bank of the Philippines.", answer: "BSP" },
+        { question: "Smallest unit of society.", answer: "Family" },
+        { question: "Rules accepted by society.", answer: "Norms" },
+        { question: "Shared ideas of good and bad.", answer: "Values" },
+        { question: "Study of past events.", answer: "History" },
+        { question: "Period of rebirth in Europe.", answer: "Renaissance" },
+        { question: "Time of machine and factory growth.", answer: "Industrial Revolution" },
+        { question: "War between USA and USSR without direct fight.", answer: "Cold War" },
+        { question: "Form of government ruled by one person.", answer: "Dictatorship" },
+        { question: "Power of the state over its territory.", answer: "Sovereignty" },
+        { question: "Legal member of a country.", answer: "Citizen" },
+        { question: "Buying and selling of goods.", answer: "Trade" },
+        { question: "Total goods produced in a country.", answer: "Economy" },
+        { question: "Study of human fossils and bones.", answer: "Physical Anthropology" },
+        { question: "Study of language in anthropology.", answer: "Linguistic Anthropology" },
+        { question: "Study of ancient remains.", answer: "Archaeology" },
+        { question: "Global problem caused by rising temperature.", answer: "Climate change" },
+        { question: "First Spanish settlement in the Philippines.", answer: "Cebu" },
+        { question: "Leader of the Spanish expedition that colonized the Philippines in 1565.", answer: "Miguel Lopez de Legazpi" },
+        { question: "Propaganda Movement newspaper.", answer: "La Solidaridad" },
+        { question: "Author of Noli Me Tangere.", answer: "Jose Rizal" },
+        { question: "Secret society founded in 1892.", answer: "Katipunan" },
+        { question: "Treaty that ended Spanish-American War.", answer: "Treaty of Paris" },
+        { question: "Year Philippines gained independence from USA.", answer: "1946" },
+        { question: "President during Martial Law declaration.", answer: "Ferdinand Marcos" },
+        { question: "First woman president of the Philippines.", answer: "Corazon Aquino" },
+        { question: "Highest court in the Philippines.", answer: "Supreme Court" },
+        { question: "Lawmaking body of the Philippines.", answer: "Congress" },
+        { question: "Two houses of Congress.", answer: "Senate and House of Representatives" },
+        { question: "System where government owns resources.", answer: "Socialism" },
+        { question: "System with private ownership.", answer: "Capitalism" },
+        { question: "Combination of socialism and capitalism.", answer: "Mixed economy" },
+        { question: "Study of population.", answer: "Demography" },
+        { question: "Rapid increase in population.", answer: "Population growth" },
+        { question: "Process of moving to another place.", answer: "Migration" },
+        { question: "Study of human mind and behavior.", answer: "Psychology" },
+        { question: "Theory that behavior is learned through environment.", answer: "Behaviorism" },
+        { question: "Part of personality according to Freud that seeks pleasure.", answer: "Id" },
+        { question: "Part of personality that follows rules.", answer: "Superego" },
+        { question: "Part of personality that balances id and superego.", answer: "Ego" },
+        { question: "Lowest level of Maslow hierarchy.", answer: "Physiological needs" },
+        { question: "Need for security in Maslow hierarchy.", answer: "Safety needs" },
+        { question: "Need for love and belonging.", answer: "Social needs" },
+        { question: "Respect and recognition need.", answer: "Esteem needs" },
+        { question: "Highest level of Maslow.", answer: "Self-actualization" },
+        { question: "Study of culture and traditions.", answer: "Cultural Anthropology" },
+        { question: "Study of human biological evolution.", answer: "Physical Anthropology" },
+        { question: "Study of ancient objects.", answer: "Archaeology" },
+        { question: "Study of language and communication.", answer: "Linguistic Anthropology" },
+        { question: "Limited resources problem in economics.", answer: "Scarcity" },
+        { question: "Money used in the Philippines.", answer: "Peso" },
+        { question: "Increase in value of money.", answer: "Deflation" },
+        { question: "Decrease in value of money.", answer: "Inflation" },
+        { question: "Law of demand states price and demand are ____.", answer: "Inversely related" },
+        { question: "Law of supply states price and supply are ____.", answer: "Directly related" },
+        { question: "Organization for world peace.", answer: "United Nations" },
+        { question: "Group of Southeast Asian nations.", answer: "ASEAN" },
+        { question: "International court located in The Hague.", answer: "International Court of Justice" },
+        { question: "Environmental problem caused by pollution and heat.", answer: "Global warming" },
+        { question: "Cutting of trees in large scale.", answer: "Deforestation" },
+        { question: "Natural disaster caused by ground shaking.", answer: "Earthquake" },
+        { question: "Strong tropical storm in the Philippines.", answer: "Typhoon" },
+        { question: "Government rule by the military.", answer: "Martial Law" },
+        { question: "Right to vote.", answer: "Suffrage" },
+        { question: "Power of the people.", answer: "Democracy" },
+        { question: "Written plan of government.", answer: "Constitution" },
+        { question: "Study of how people live in groups.", answer: "Sociology" },
+        { question: "Supreme law of the Philippines created after 1986 revolution.", answer: "1987 Constitution" },
+        { question: "Event in 1986 that restored democracy in the Philippines.", answer: "EDSA People Power Revolution" },
+        { question: "Three main branches of government are Executive, Legislative, and ____.", answer: "Judicial" },
+        { question: "Term for power of the court to review laws.", answer: "Judicial review" },
+        { question: "Lawmaking power of Congress.", answer: "Legislative power" },
+        { question: "Power to implement laws.", answer: "Executive power" },
+        { question: "Right to express opinions freely.", answer: "Freedom of speech" },
+        { question: "Right to practice religion freely.", answer: "Freedom of religion" },
+        { question: "Right to vote at legal age.", answer: "Suffrage" },
+        { question: "Minimum voting age in the Philippines.", answer: "18" },
+        { question: "Form of government where people elect leaders.", answer: "Democracy" },
+        { question: "Government ruled by one person with absolute power.", answer: "Dictatorship" },
+        { question: "Government ruled by the people directly.", answer: "Direct democracy" },
+        { question: "Government ruled by elected representatives.", answer: "Representative democracy" },
+        { question: "Study of interaction of people in society.", answer: "Sociology" },
+        { question: "Sociologist known for theory of social conflict.", answer: "Karl Marx" },
+        { question: "Sociologist known for functionalism.", answer: "Emile Durkheim" },
+        { question: "Sociologist known for symbolic interactionism.", answer: "Max Weber" },
+        { question: "Theory that society works like a system.", answer: "Functionalism" },
+        { question: "Theory focused on inequality and power.", answer: "Conflict theory" },
+        { question: "Theory focused on daily interactions.", answer: "Symbolic interactionism" },
+        { question: "Study of mental processes.", answer: "Psychology" },
+        { question: "Founder of psychoanalysis.", answer: "Sigmund Freud" },
+        { question: "Scientist known for conditioning experiment with dogs.", answer: "Ivan Pavlov" },
+        { question: "Psychologist who proposed hierarchy of needs.", answer: "Abraham Maslow" },
+        { question: "Psychologist known for operant conditioning.", answer: "B. F. Skinner" },
+        { question: "Study of human culture.", answer: "Anthropology" },
+        { question: "Type of anthropology studying fossils.", answer: "Physical anthropology" },
+        { question: "Type studying traditions.", answer: "Cultural anthropology" },
+        { question: "Type studying language.", answer: "Linguistic anthropology" },
+        { question: "Type studying ancient remains.", answer: "Archaeology" },
+        { question: "Problem of limited resources.", answer: "Scarcity" },
+        { question: "Cost of next best alternative.", answer: "Opportunity cost" },
+        { question: "Total income of a country.", answer: "National income" },
+        { question: "Increase in prices over time.", answer: "Inflation" },
+        { question: "Decrease in prices.", answer: "Deflation" },
+        { question: "Bank that controls money supply in PH.", answer: "BSP" },
+        { question: "Economic planning agency of PH.", answer: "NEDA" },
+        { question: "International organization for peace.", answer: "United Nations" },
+        { question: "Organization of Southeast Asian countries.", answer: "ASEAN" },
+        { question: "Military alliance led by Western countries.", answer: "NATO" },
+        { question: "War between USA and USSR without direct fight.", answer: "Cold War" },
+        { question: "War from 1914 to 1918.", answer: "World War I" },
+        { question: "War from 1939 to 1945.", answer: "World War II" },
+        { question: "Period of rebirth in Europe.", answer: "Renaissance" },
+        { question: "Period of machine and factory growth.", answer: "Industrial Revolution" },
+        { question: "Cutting trees in large amount.", answer: "Deforestation" },
+        { question: "Increase in Earth temperature.", answer: "Global warming" },
+        { question: "Sudden shaking of the ground.", answer: "Earthquake" },
+        { question: "Strong storm common in the Philippines.", answer: "Typhoon" },
+        { question: "Document that proclaimed Philippine independence in 1898.", answer: "Declaration of Independence" },
+        { question: "Place where independence was declared in 1898.", answer: "Kawit, Cavite" },
+        { question: "Spanish law requiring forced labor.", answer: "Polo y Servicio" },
+        { question: "System of land grants during Spanish period.", answer: "Encomienda" },
+        { question: "Philippine hero known as the Great Plebeian.", answer: "Andres Bonifacio" },
+        { question: "Author of El Filibusterismo.", answer: "Jose Rizal" },
+        { question: "First president under the 1987 Constitution.", answer: "Corazon Aquino" },
+        { question: "President who declared Martial Law in 1972.", answer: "Ferdinand Marcos" },
+        { question: "Law protecting workers safety and health.", answer: "RA 11058" },
+        { question: "Government agency for disaster management in PH.", answer: "NDRRMC" },
+        { question: "Principle that government power comes from people.", answer: "Popular sovereignty" },
+        { question: "Right to be free from illegal arrest.", answer: "Due process" },
+        { question: "Group with common culture and identity.", answer: "Ethnic group" },
+        { question: "Process of becoming part of a culture.", answer: "Socialization" },
+        { question: "Social status given at birth.", answer: "Ascribed status" },
+        { question: "Social status earned.", answer: "Achieved status" },
+        { question: "Study of population statistics.", answer: "Demography" },
+        { question: "Theory that society has different competing groups.", answer: "Conflict theory" },
+        { question: "Theory that society works together for stability.", answer: "Functionalism" },
+        { question: "Theory focusing on symbols and interaction.", answer: "Symbolic interactionism" },
+        { question: "Part of mind according to Freud that is unconscious desire.", answer: "Id" },
+        { question: "Part that follows morality.", answer: "Superego" },
+        { question: "Part that balances personality.", answer: "Ego" },
+        { question: "Learning through reward and punishment.", answer: "Operant conditioning" },
+        { question: "Learning through association.", answer: "Classical conditioning" },
+        { question: "Highest human need according to Maslow.", answer: "Self-actualization" },
+        { question: "Study of human biological evolution.", answer: "Physical anthropology" },
+        { question: "Study of human traditions.", answer: "Cultural anthropology" },
+        { question: "Study of language origin.", answer: "Linguistic anthropology" },
+        { question: "Study of ancient human tools.", answer: "Archaeology" },
+        { question: "Economic system with government control.", answer: "Socialism" },
+        { question: "Economic system with private ownership.", answer: "Capitalism" },
+        { question: "Combination of economic systems.", answer: "Mixed economy" },
+        { question: "Increase in cost of goods.", answer: "Inflation" },
+        { question: "Lack of enough resources.", answer: "Scarcity" },
+        { question: "Next best choice given up.", answer: "Opportunity cost" },
+        { question: "Total goods produced by a country.", answer: "Economy" },
+        { question: "International organization promoting peace.", answer: "United Nations" },
+        { question: "Regional organization in Southeast Asia.", answer: "ASEAN" },
+        { question: "Military alliance in Europe and America.", answer: "NATO" },
+        { question: "Agreement after World War I.", answer: "Treaty of Versailles" },
+        { question: "Agreement ending Spanish-American War.", answer: "Treaty of Paris" },
+        { question: "Period of tension between USA and USSR.", answer: "Cold War" },
+        { question: "Movement of people to cities.", answer: "Urbanization" },
+        { question: "Destruction of forests.", answer: "Deforestation" },
+        { question: "Long-term change in climate.", answer: "Climate change" },
+        { question: "Sudden movement of Earth plates.", answer: "Earthquake" },
+        { question: "Storm with strong winds in Pacific.", answer: "Typhoon" },
+        { question: "Basic unit of society.", answer: "Family" },
+        { question: "Study of society, culture, and human interaction.", answer: "Social Science" }
+]
+    // ====================================
+    // GLOBAL STATE
+    // ====================================
+    let flashcards = [];
+    let currentCardIndex = 0;
+    let isFlipped = false;
+    let shuffledIndices = null;
+
+    // ====================================
+    // DOM ELEMENTS
+    // ====================================
+    const flashcardDiv = document.getElementById('flashcardElement');
+    const cardFrontDiv = document.getElementById('cardFront');
+    const cardBackDiv = document.getElementById('cardBack');
+    const questionTextSpan = document.getElementById('questionText');
+    const answerTextSpan = document.getElementById('answerText');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const shuffleBtn = document.getElementById('shuffleBtn');
+    const cardCounterSpan = document.getElementById('cardCounter');
+
+    // ====================================
+    // HELPER FUNCTIONS
+    // ====================================
+    function getCurrentCardIndex() {
+        if (flashcards.length === 0) return -1;
+        if (shuffledIndices !== null) {
+            if (currentCardIndex >= 0 && currentCardIndex < shuffledIndices.length) {
+                return shuffledIndices[currentCardIndex];
+            }
+            return 0;
+        } else {
+            if (currentCardIndex >= 0 && currentCardIndex < flashcards.length) return currentCardIndex;
+            return 0;
+        }
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // ====================================
+    // RENDER FUNCTIONS
+    // ====================================
+    function renderCurrentFlashcard() {
+        if (!flashcards.length) {
+            questionTextSpan.innerText = "✨ No flashcards loaded";
+            answerTextSpan.innerText = "Check the QA_DICTIONARY in the code.";
+            cardFrontDiv.style.display = "flex";
+            cardBackDiv.style.display = "none";
+            return;
+        }
+
+        const actualIdx = getCurrentCardIndex();
+        if (actualIdx === -1 || actualIdx >= flashcards.length) {
+            if (flashcards.length) {
+                currentCardIndex = 0;
+                renderCurrentFlashcard();
+            }
+            return;
+        }
+
+        const currentCard = flashcards[actualIdx];
+        questionTextSpan.innerText = escapeHtml(currentCard.question);
+        answerTextSpan.innerText = escapeHtml(currentCard.answer);
+
+        if (!isFlipped) {
+            cardFrontDiv.style.display = "flex";
+            cardBackDiv.style.display = "none";
+        } else {
+            cardFrontDiv.style.display = "none";
+            cardBackDiv.style.display = "flex";
+        }
+
+        updateCounterText();
+    }
+
+    function updateCounterText() {
+        if (!flashcards.length) {
+            cardCounterSpan.innerText = `Card 0 / 0`;
+            return;
+        }
+        const total = shuffledIndices !== null ? shuffledIndices.length : flashcards.length;
+        const currentNumber = currentCardIndex + 1;
+        cardCounterSpan.innerText = `Card ${currentNumber} / ${total}`;
+    }
+
+    // ====================================
+    // CARD NAVIGATION
+    // ====================================
+    function flipCard() {
+        if (flashcards.length === 0) return;
+        isFlipped = !isFlipped;
+        renderCurrentFlashcard();
+    }
+
+    function nextCard() {
+        if (flashcards.length === 0) return;
+        const total = shuffledIndices !== null ? shuffledIndices.length : flashcards.length;
+        if (total === 0) return;
+        currentCardIndex = (currentCardIndex + 1) % total;
+        isFlipped = false;
+        renderCurrentFlashcard();
+    }
+
+    function prevCard() {
+        if (flashcards.length === 0) return;
+        const total = shuffledIndices !== null ? shuffledIndices.length : flashcards.length;
+        if (total === 0) return;
+        currentCardIndex = (currentCardIndex - 1 + total) % total;
+        isFlipped = false;
+        renderCurrentFlashcard();
+    }
+
+    function shuffleCards() {
+        if (flashcards.length === 0) {
+            alert("No cards to shuffle.");
+            return;
+        }
+        const indices = Array.from({ length: flashcards.length }, (_, i) => i);
+        // Fisher-Yates shuffle
+        for (let i = indices.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [indices[i], indices[j]] = [indices[j], indices[i]];
+        }
+        shuffledIndices = indices;
+        currentCardIndex = 0;
+        isFlipped = false;
+        renderCurrentFlashcard();
+    }
+
+    function resetShuffleToNatural() {
+        if (shuffledIndices !== null) {
+            shuffledIndices = null;
+            if (currentCardIndex >= flashcards.length) currentCardIndex = flashcards.length - 1;
+            if (currentCardIndex < 0) currentCardIndex = 0;
+            isFlipped = false;
+            renderCurrentFlashcard();
+        }
+    }
+
+    // ====================================
+    // INITIALIZATION
+    // ====================================
+    function init() {
+        // Load flashcards from QA_DICTIONARY
+        flashcards = QA_DICTIONARY.map(item => ({ 
+            question: item.question, 
+            answer: item.answer 
+        }));
+
+        currentCardIndex = 0;
+        isFlipped = false;
+        shuffledIndices = null;
+
+        renderCurrentFlashcard();
+
+        // Event listeners
+        flashcardDiv.addEventListener('click', flipCard);
+        nextBtn.addEventListener('click', nextCard);
+        prevBtn.addEventListener('click', prevCard);
+        shuffleBtn.addEventListener('click', () => {
+            if (shuffledIndices !== null) {
+                resetShuffleToNatural();
+            } else {
+                shuffleCards();
+            }
+        });
+    }
+
+    // Start the app
+    init();
+</script>
+</body>
+</html>
